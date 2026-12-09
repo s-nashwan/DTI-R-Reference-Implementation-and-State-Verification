@@ -10,7 +10,7 @@ X0 = bytes(range(32))
 
 
 def make_pair():
-    device = Device(ID, X0, nonce_source=CounterNonce(1))
+    device = Device(ID, X0)
     server = Server(ID, X0, nonce_source=CounterNonce(1000))
     return device, server
 

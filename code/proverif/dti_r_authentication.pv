@@ -1,0 +1,110 @@
+(*
+  DTI-R authentication and secrecy model for ProVerif 2.05
+
+  Verification queries
+  --------------------
+  - confidentiality of the real identifier;
+  - confidentiality of an application payload protected by the derived
+    session key;
+  - injective device-to-server authentication by FAR;
+  - injective server-to-device authentication by BAR;
+  - explicit transaction confirmation by AKA.
+
+  Model scope
+  -----------
+  The process contains an unbounded number of independent FAR-BAR-AKA
+  sessions. HMAC and HKDF domain separation is represented by distinct
+  symbolic function names. The persistent confirmed/pending database,
+  exact retry, crash persistence, and implicit commitment are assigned to
+  the finite-state and executable implementation analyses rather than this
+  cryptographic exchange model.
+*)
+
+set traceDisplay = long.
+
+free public_channel: channel.
+free real_id: bitstring [private].
+free application_payload: bitstring [private].
+
+type state.
+type authkey.
+type sessionkey.
+
+fun dti(state, bitstring): bitstring.
+fun device_nonce(state, bitstring): bitstring.
+fun far_tag(state, bitstring, bitstring): bitstring.
+fun next_state(state, bitstring, bitstring, bitstring): state.
+fun auth_key(state, bitstring, bitstring, bitstring): authkey.
+fun session_key(state, bitstring, bitstring, bitstring): sessionkey.
+fun bar_tag(authkey, bitstring, bitstring, bitstring, bitstring): bitstring.
+fun aka_tag(authkey, bitstring, bitstring, bitstring, bitstring): bitstring.
+fun senc(bitstring, sessionkey): bitstring.
+reduc forall m: bitstring, k: sessionkey; sdec(senc(m,k),k) = m.
+
+event device_start(bitstring, bitstring, bitstring).
+event server_accept_device(bitstring, bitstring, bitstring, bitstring, sessionkey).
+event server_send_bar(bitstring, bitstring, bitstring, bitstring, sessionkey).
+event device_accept_server(bitstring, bitstring, bitstring, bitstring, sessionkey).
+event device_send_aka(bitstring, bitstring, bitstring, bitstring, sessionkey).
+event server_commit(bitstring, bitstring, bitstring, bitstring, sessionkey).
+
+(* Secrecy queries. A successful ProVerif proof is reported as
+   "RESULT not attacker(term[]) is true". *)
+query attacker(real_id).
+query attacker(application_payload).
+
+(* Injective correspondence queries. *)
+query id: bitstring, d: bitstring, nd: bitstring, ns: bitstring, ks: sessionkey;
+  inj-event(server_accept_device(id,d,nd,ns,ks)) ==>
+  inj-event(device_start(id,d,nd)).
+
+query id: bitstring, d: bitstring, nd: bitstring, ns: bitstring, ks: sessionkey;
+  inj-event(device_accept_server(id,d,nd,ns,ks)) ==>
+  inj-event(server_send_bar(id,d,nd,ns,ks)).
+
+query id: bitstring, d: bitstring, nd: bitstring, ns: bitstring, ks: sessionkey;
+  inj-event(server_commit(id,d,nd,ns,ks)) ==>
+  inj-event(device_send_aka(id,d,nd,ns,ks)).
+
+let Device(id: bitstring, x: state) =
+  let d = dti(x,id) in
+  let nd = device_nonce(x,d) in
+  let td = far_tag(x,d,nd) in
+  event device_start(id,d,nd);
+  out(public_channel,(d,nd,td));
+  in(public_channel,(ns: bitstring,ts: bitstring));
+  let xp = next_state(x,d,nd,ns) in
+  let ka = auth_key(x,d,nd,ns) in
+  let ks = session_key(x,d,nd,ns) in
+  let dp = dti(xp,id) in
+  if ts = bar_tag(ka,d,dp,nd,ns) then
+    event device_accept_server(id,d,nd,ns,ks);
+    out(public_channel,senc(application_payload,ks));
+    let ta = aka_tag(ka,d,dp,nd,ns) in
+    event device_send_aka(id,d,nd,ns,ks);
+    out(public_channel,(d,ta)).
+
+let Server(id: bitstring, x: state) =
+  in(public_channel,(din: bitstring,nd: bitstring,td: bitstring));
+  let expected_d = dti(x,id) in
+  if din = expected_d then
+    if td = far_tag(x,din,nd) then
+      new ns: bitstring;
+      let xp = next_state(x,din,nd,ns) in
+      let ka = auth_key(x,din,nd,ns) in
+      let ks = session_key(x,din,nd,ns) in
+      let dp = dti(xp,id) in
+      event server_accept_device(id,din,nd,ns,ks);
+      let ts = bar_tag(ka,din,dp,nd,ns) in
+      event server_send_bar(id,din,nd,ns,ks);
+      out(public_channel,(ns,ts));
+      in(public_channel,(daka: bitstring,ta: bitstring));
+      if daka = din then
+        if ta = aka_tag(ka,din,dp,nd,ns) then
+          event server_commit(id,din,nd,ns,ks).
+
+process
+  !(
+    new x: state;
+    (Device(real_id,x) | Server(real_id,x))
+  )

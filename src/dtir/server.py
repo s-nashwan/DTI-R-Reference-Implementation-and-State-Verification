@@ -53,15 +53,14 @@ class Server:
         return active
 
     def _prepare_pending(self, state: bytes, current_dti: bytes, far: FAR) -> PendingRecord:
-        # Regenerate NS until DTI_next is unique among other active identifiers.
-        # current_dti is allowed because it names this same record.
+        # The pending identifier must differ from every active identifier.
         for _ in range(1024):
             ns = bytes(self._nonce_source())
             if len(ns) != 16:
                 raise ValueError("server nonce source must return 16 bytes")
             schedule = derive_schedule(state, current_dti, far.nd, ns)
             dti_next = generate_dti(self.real_id, schedule.x_next)
-            occupied = self._active_dtis() - {current_dti}
+            occupied = self._active_dtis()
             if dti_next in occupied:
                 continue
             tag = bar_tag(schedule.k_auth, current_dti, dti_next, far.nd, ns)

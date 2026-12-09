@@ -37,7 +37,9 @@ def storage_costs() -> dict[str, int]:
 
     return {
         "device_state_bytes": STATE_BYTES,
-        "device_state_plus_nd_bytes": STATE_BYTES + NONCE_BYTES,
+        "device_durable_nonce_bytes": 0,
+        "device_volatile_far_payload_bytes": DTI_BYTES + NONCE_BYTES + TAG_BYTES,
+        "two_device_slot_state_payload_bytes": STATE_BYTES * 2,
         "confirmed_record_bytes": confirmed,
         "minimum_pending_rederivable_bytes": pending_minimum,
         "confirmed_plus_minimum_pending_bytes": confirmed + pending_minimum,
@@ -50,15 +52,15 @@ def storage_costs() -> dict[str, int]:
 def operation_counts() -> dict[str, int]:
     """Manuscript-level operation accounting for one new successful exchange.
 
-    Device HMAC count includes generation of the current DTI plus FAR, HKDF
+    Device HMAC count includes generation of the current DTI, derived device nonce, FAR, HKDF
     extract/expand, next-DTI generation, BAR verification, and AKA generation.
     Server count includes FAR verification, HKDF extract/expand, next-DTI
     generation, BAR generation, and AKA verification.
     """
     return {
-        "device_hmac_sha256": 9,
+        "device_hmac_sha256": 10,
         "device_sha256": 1,
-        "device_fresh_nonce_128": 1,
+        "device_fresh_nonce_128": 0,
         "server_hmac_sha256": 8,
         "server_sha256": 1,
         "server_fresh_nonce_128": 1,

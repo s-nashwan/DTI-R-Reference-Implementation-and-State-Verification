@@ -1,0 +1,150 @@
+Process 0 (that is, the initial process):
+{1}!
+{2}new x: state;
+(
+    {3}let id: bitstring = real_id in
+    {4}let x_1: state = x in
+    {5}let d: bitstring = dti(x_1,id) in
+    {6}let nd: bitstring = device_nonce(x_1,d) in
+    {7}let td: bitstring = far_tag(x_1,d,nd) in
+    {8}event device_start(id,d,nd);
+    {9}out(public_channel, (d,nd,td));
+    {10}in(public_channel, (ns: bitstring,ts: bitstring));
+    {11}let xp: state = next_state(x_1,d,nd,ns) in
+    {12}let ka: authkey = auth_key(x_1,d,nd,ns) in
+    {13}let ks: sessionkey = session_key(x_1,d,nd,ns) in
+    {14}let dp: bitstring = dti(xp,id) in
+    {15}if (ts = bar_tag(ka,d,dp,nd,ns)) then
+    {16}event device_accept_server(id,d,nd,ns,ks);
+    {17}out(public_channel, senc(application_payload,ks));
+    {18}let ta: bitstring = aka_tag(ka,d,dp,nd,ns) in
+    {19}event device_send_aka(id,d,nd,ns,ks);
+    {20}out(public_channel, (d,ta))
+) | (
+    {21}let id_1: bitstring = real_id in
+    {22}let x_2: state = x in
+    {23}in(public_channel, (din: bitstring,nd_1: bitstring,td_1: bitstring));
+    {24}let expected_d: bitstring = dti(x_2,id_1) in
+    {25}if (din = expected_d) then
+    {26}if (td_1 = far_tag(x_2,din,nd_1)) then
+    {27}new ns_1: bitstring;
+    {28}let xp_1: state = next_state(x_2,din,nd_1,ns_1) in
+    {29}let ka_1: authkey = auth_key(x_2,din,nd_1,ns_1) in
+    {30}let ks_1: sessionkey = session_key(x_2,din,nd_1,ns_1) in
+    {31}let dp_1: bitstring = dti(xp_1,id_1) in
+    {32}event server_accept_device(id_1,din,nd_1,ns_1,ks_1);
+    {33}let ts_1: bitstring = bar_tag(ka_1,din,dp_1,nd_1,ns_1) in
+    {34}event server_send_bar(id_1,din,nd_1,ns_1,ks_1);
+    {35}out(public_channel, (ns_1,ts_1));
+    {36}in(public_channel, (daka: bitstring,ta_1: bitstring));
+    {37}if (daka = din) then
+    {38}if (ta_1 = aka_tag(ka_1,din,dp_1,nd_1,ns_1)) then
+    {39}event server_commit(id_1,din,nd_1,ns_1,ks_1)
+)
+
+--  Process 1 (that is, process 0, with let moved downwards):
+{1}!
+{2}new x: state;
+(
+    {4}let x_1: state = x in
+    {3}let id: bitstring = real_id in
+    {5}let d: bitstring = dti(x_1,id) in
+    {6}let nd: bitstring = device_nonce(x_1,d) in
+    {8}event device_start(id,d,nd);
+    {7}let td: bitstring = far_tag(x_1,d,nd) in
+    {9}out(public_channel, (d,nd,td));
+    {10}in(public_channel, (ns: bitstring,ts: bitstring));
+    {11}let xp: state = next_state(x_1,d,nd,ns) in
+    {14}let dp: bitstring = dti(xp,id) in
+    {12}let ka: authkey = auth_key(x_1,d,nd,ns) in
+    {15}if (ts = bar_tag(ka,d,dp,nd,ns)) then
+    {13}let ks: sessionkey = session_key(x_1,d,nd,ns) in
+    {16}event device_accept_server(id,d,nd,ns,ks);
+    {17}out(public_channel, senc(application_payload,ks));
+    {19}event device_send_aka(id,d,nd,ns,ks);
+    {18}let ta: bitstring = aka_tag(ka,d,dp,nd,ns) in
+    {20}out(public_channel, (d,ta))
+) | (
+    {23}in(public_channel, (din: bitstring,nd_1: bitstring,td_1: bitstring));
+    {22}let x_2: state = x in
+    {21}let id_1: bitstring = real_id in
+    {24}let expected_d: bitstring = dti(x_2,id_1) in
+    {25}if (din = expected_d) then
+    {26}if (td_1 = far_tag(x_2,din,nd_1)) then
+    {27}new ns_1: bitstring;
+    {30}let ks_1: sessionkey = session_key(x_2,din,nd_1,ns_1) in
+    {32}event server_accept_device(id_1,din,nd_1,ns_1,ks_1);
+    {34}event server_send_bar(id_1,din,nd_1,ns_1,ks_1);
+    {28}let xp_1: state = next_state(x_2,din,nd_1,ns_1) in
+    {31}let dp_1: bitstring = dti(xp_1,id_1) in
+    {29}let ka_1: authkey = auth_key(x_2,din,nd_1,ns_1) in
+    {33}let ts_1: bitstring = bar_tag(ka_1,din,dp_1,nd_1,ns_1) in
+    {35}out(public_channel, (ns_1,ts_1));
+    {36}in(public_channel, (daka: bitstring,ta_1: bitstring));
+    {37}if (daka = din) then
+    {38}if (ta_1 = aka_tag(ka_1,din,dp_1,nd_1,ns_1)) then
+    {39}event server_commit(id_1,din,nd_1,ns_1,ks_1)
+)
+
+-- Query not attacker(real_id[]) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query not attacker(real_id[])
+RESULT not attacker(real_id[]) is true.
+-- Query not attacker(application_payload[]) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query not attacker(application_payload[])
+RESULT not attacker(application_payload[]) is true.
+-- Query inj-event(server_accept_device(id_2,d_1,nd_2,ns_2,ks_2)) ==> inj-event(device_start(id_2,d_1,nd_2)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query inj-event(server_accept_device(id_2,d_1,nd_2,ns_2,ks_2)) ==> inj-event(device_start(id_2,d_1,nd_2))
+goal reachable: b-inj-event(device_start(real_id[],dti(x_3,real_id[]),device_nonce(x_3,dti(x_3,real_id[]))),@occ8_1) -> inj-event(server_accept_device(real_id[],dti(x_3,real_id[]),device_nonce(x_3,dti(x_3,real_id[])),ns_2,session_key(x_3,dti(x_3,real_id[]),device_nonce(x_3,dti(x_3,real_id[])),ns_2)),@occ32_1)
+The hypothesis occurs strictly before the conclusion.
+Abbreviations:
+x_3 = x[!1 = @sid]
+ns_2 = ns_1[td_1 = far_tag(x_3,dti(x_3,real_id[]),device_nonce(x_3,dti(x_3,real_id[]))),nd_1 = device_nonce(x_3,dti(x_3,real_id[])),din = dti(x_3,real_id[]),!1 = @sid]
+@occ32_1 = @occ32[td_1 = far_tag(x_3,dti(x_3,real_id[]),device_nonce(x_3,dti(x_3,real_id[]))),nd_1 = device_nonce(x_3,dti(x_3,real_id[])),din = dti(x_3,real_id[]),!1 = @sid]
+@occ8_1 = @occ8[!1 = @sid]
+RESULT inj-event(server_accept_device(id_2,d_1,nd_2,ns_2,ks_2)) ==> inj-event(device_start(id_2,d_1,nd_2)) is true.
+-- Query inj-event(device_accept_server(id_2,d_1,nd_2,ns_2,ks_2)) ==> inj-event(server_send_bar(id_2,d_1,nd_2,ns_2,ks_2)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query inj-event(device_accept_server(id_2,d_1,nd_2,ns_2,ks_2)) ==> inj-event(server_send_bar(id_2,d_1,nd_2,ns_2,ks_2))
+goal reachable: b-inj-event(server_send_bar(real_id[],dti(x_3,real_id[]),device_nonce(x_3,dti(x_3,real_id[])),ns_2,session_key(x_3,dti(x_3,real_id[]),device_nonce(x_3,dti(x_3,real_id[])),ns_2)),@occ34_1) -> inj-event(device_accept_server(real_id[],dti(x_3,real_id[]),device_nonce(x_3,dti(x_3,real_id[])),ns_2,session_key(x_3,dti(x_3,real_id[]),device_nonce(x_3,dti(x_3,real_id[])),ns_2)),@occ16_1)
+The hypothesis occurs strictly before the conclusion.
+Abbreviations:
+x_3 = x[!1 = @sid]
+ns_2 = ns_1[td_1 = far_tag(x_3,dti(x_3,real_id[]),device_nonce(x_3,dti(x_3,real_id[]))),nd_1 = device_nonce(x_3,dti(x_3,real_id[])),din = dti(x_3,real_id[]),!1 = @sid]
+@occ16_1 = @occ16[ts = bar_tag(auth_key(x_3,dti(x_3,real_id[]),device_nonce(x_3,dti(x_3,real_id[])),ns_2),dti(x_3,real_id[]),dti(next_state(x_3,dti(x_3,real_id[]),device_nonce(x_3,dti(x_3,real_id[])),ns_2),real_id[]),device_nonce(x_3,dti(x_3,real_id[])),ns_2),ns = ns_2,!1 = @sid]
+@occ34_1 = @occ34[td_1 = far_tag(x_3,dti(x_3,real_id[]),device_nonce(x_3,dti(x_3,real_id[]))),nd_1 = device_nonce(x_3,dti(x_3,real_id[])),din = dti(x_3,real_id[]),!1 = @sid]
+RESULT inj-event(device_accept_server(id_2,d_1,nd_2,ns_2,ks_2)) ==> inj-event(server_send_bar(id_2,d_1,nd_2,ns_2,ks_2)) is true.
+-- Query inj-event(server_commit(id_2,d_1,nd_2,ns_2,ks_2)) ==> inj-event(device_send_aka(id_2,d_1,nd_2,ns_2,ks_2)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query inj-event(server_commit(id_2,d_1,nd_2,ns_2,ks_2)) ==> inj-event(device_send_aka(id_2,d_1,nd_2,ns_2,ks_2))
+goal reachable: b-inj-event(device_send_aka(real_id[],dti(x_3,real_id[]),device_nonce(x_3,dti(x_3,real_id[])),ns_2,session_key(x_3,dti(x_3,real_id[]),device_nonce(x_3,dti(x_3,real_id[])),ns_2)),@occ19_1) -> inj-event(server_commit(real_id[],dti(x_3,real_id[]),device_nonce(x_3,dti(x_3,real_id[])),ns_2,session_key(x_3,dti(x_3,real_id[]),device_nonce(x_3,dti(x_3,real_id[])),ns_2)),@occ39_1)
+The hypothesis occurs strictly before the conclusion.
+Abbreviations:
+x_3 = x[!1 = @sid]
+ns_2 = ns_1[td_1 = far_tag(x_3,dti(x_3,real_id[]),device_nonce(x_3,dti(x_3,real_id[]))),nd_1 = device_nonce(x_3,dti(x_3,real_id[])),din = dti(x_3,real_id[]),!1 = @sid]
+@occ39_1 = @occ39[ta_1 = aka_tag(auth_key(x_3,dti(x_3,real_id[]),device_nonce(x_3,dti(x_3,real_id[])),ns_2),dti(x_3,real_id[]),dti(next_state(x_3,dti(x_3,real_id[]),device_nonce(x_3,dti(x_3,real_id[])),ns_2),real_id[]),device_nonce(x_3,dti(x_3,real_id[])),ns_2),daka = dti(x_3,real_id[]),td_1 = far_tag(x_3,dti(x_3,real_id[]),device_nonce(x_3,dti(x_3,real_id[]))),nd_1 = device_nonce(x_3,dti(x_3,real_id[])),din = dti(x_3,real_id[]),!1 = @sid]
+@occ19_1 = @occ19[ts = bar_tag(auth_key(x_3,dti(x_3,real_id[]),device_nonce(x_3,dti(x_3,real_id[])),ns_2),dti(x_3,real_id[]),dti(next_state(x_3,dti(x_3,real_id[]),device_nonce(x_3,dti(x_3,real_id[])),ns_2),real_id[]),device_nonce(x_3,dti(x_3,real_id[])),ns_2),ns = ns_2,!1 = @sid]
+RESULT inj-event(server_commit(id_2,d_1,nd_2,ns_2,ks_2)) ==> inj-event(device_send_aka(id_2,d_1,nd_2,ns_2,ks_2)) is true.
+
+--------------------------------------------------------------
+Verification summary:
+
+Query not attacker(real_id[]) is true.
+
+Query not attacker(application_payload[]) is true.
+
+Query inj-event(server_accept_device(id_2,d_1,nd_2,ns_2,ks_2)) ==> inj-event(device_start(id_2,d_1,nd_2)) is true.
+
+Query inj-event(device_accept_server(id_2,d_1,nd_2,ns_2,ks_2)) ==> inj-event(server_send_bar(id_2,d_1,nd_2,ns_2,ks_2)) is true.
+
+Query inj-event(server_commit(id_2,d_1,nd_2,ns_2,ks_2)) ==> inj-event(device_send_aka(id_2,d_1,nd_2,ns_2,ks_2)) is true.
+
+--------------------------------------------------------------
+

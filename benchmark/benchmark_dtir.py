@@ -17,7 +17,7 @@ SRC = ROOT / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
-from dtir.crypto import aka_tag, bar_tag, derive_schedule, far_tag, generate_dti
+from dtir.crypto import aka_tag, bar_tag, derive_device_nonce, derive_schedule, far_tag, generate_dti
 from dtir.device import Device
 from dtir.protocol import complete_round
 from dtir.server import Server
@@ -25,9 +25,9 @@ from dtir.server import Server
 
 ID = b"device-0001"
 X = bytes(range(32))
-ND = (1).to_bytes(16, "big")
 NS = (2).to_bytes(16, "big")
 DTI = generate_dti(ID, X)
+ND = derive_device_nonce(X, DTI)
 SCHEDULE = derive_schedule(X, DTI, ND, NS)
 DTI_NEXT = generate_dti(ID, SCHEDULE.x_next)
 
@@ -128,7 +128,7 @@ def environment_metadata() -> dict[str, str]:
 
 def run_benchmark(*, batches: int = 21, repetitions: int = 2000, transaction_repetitions: int = 500, warmup: int = 200) -> dict:
     pinned_cpu = _pin_to_one_cpu()
-    device = Device(ID, X, nonce_source=CounterNonce(10_000))
+    device = Device(ID, X)
     server = Server(ID, X, nonce_source=CounterNonce(1_000_000))
 
     def full_transaction():
@@ -138,6 +138,7 @@ def run_benchmark(*, batches: int = 21, repetitions: int = 2000, transaction_rep
 
     operations = {
         "dti_generation": lambda: generate_dti(ID, X),
+        "device_nonce_derivation": lambda: derive_device_nonce(X, DTI),
         "far_tag_generation": lambda: far_tag(X, DTI, ND),
         "hkdf_schedule_96_bytes": lambda: derive_schedule(X, DTI, ND, NS),
         "bar_tag_generation": lambda: bar_tag(SCHEDULE.k_auth, DTI, DTI_NEXT, ND, NS),

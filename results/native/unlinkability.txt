@@ -1,0 +1,103 @@
+Biprocess 0 (that is, the initial process):
+{1}new id0: bitstring;
+{2}new id1: bitstring;
+{3}new x0: state;
+{4}new x_other: state;
+{5}new ns0: bitstring;
+{6}new ns1: bitstring;
+{7}let d0: bitstring = dti(x0,id0) in
+{8}let nd0: bitstring = device_nonce(x0,d0) in
+{9}let x1: state = next_state(x0,d0,nd0,ns0) in
+(
+    {10}let id: bitstring = id0 in
+    {11}let x: state = x0 in
+    {12}let ns: bitstring = ns0 in
+    {13}let d: bitstring = dti(x,id) in
+    {14}let nd: bitstring = device_nonce(x,d) in
+    {15}let td: bitstring = far_tag(x,d,nd) in
+    {16}let xp: state = next_state(x,d,nd,ns) in
+    {17}let ka: authkey = auth_key(x,d,nd,ns) in
+    {18}let dp: bitstring = dti(xp,id) in
+    {19}let ts: bitstring = bar_tag(ka,d,dp,nd,ns) in
+    {20}let ta: bitstring = aka_tag(ka,d,dp,nd,ns) in
+    {21}out(public_channel, (d,nd,td));
+    {22}out(public_channel, (ns,ts));
+    {23}out(public_channel, (d,ta))
+) | (
+    {24}let second_id: bitstring = choice[id0,id1] in
+    {25}let second_state: state = choice[x1,x_other] in
+    {26}let ns_1: bitstring = ns1 in
+    {27}let d_1: bitstring = dti(second_state,second_id) in
+    {28}let nd_1: bitstring = device_nonce(second_state,d_1) in
+    {29}let td_1: bitstring = far_tag(second_state,d_1,nd_1) in
+    {30}let xp_1: state = next_state(second_state,d_1,nd_1,ns_1) in
+    {31}let ka_1: authkey = auth_key(second_state,d_1,nd_1,ns_1) in
+    {32}let dp_1: bitstring = dti(xp_1,second_id) in
+    {33}let ts_1: bitstring = bar_tag(ka_1,d_1,dp_1,nd_1,ns_1) in
+    {34}let ta_1: bitstring = aka_tag(ka_1,d_1,dp_1,nd_1,ns_1) in
+    {35}out(public_channel, (d_1,nd_1,td_1));
+    {36}out(public_channel, (ns_1,ts_1));
+    {37}out(public_channel, (d_1,ta_1))
+)
+
+-- Observational equivalence in biprocess 1 (that is, biprocess 0, with let moved downwards):
+{1}new id0: bitstring;
+{2}new id1: bitstring;
+{3}new x0: state;
+{4}new x_other: state;
+{5}new ns0: bitstring;
+{6}new ns1: bitstring;
+(
+    {11}let x: state = x0 in
+    {10}let id: bitstring = id0 in
+    {13}let d: bitstring = dti(x,id) in
+    {14}let nd: bitstring = device_nonce(x,d) in
+    {15}let td: bitstring = far_tag(x,d,nd) in
+    {21}out(public_channel, (d,nd,td));
+    {12}let ns: bitstring = ns0 in
+    {16}let xp: state = next_state(x,d,nd,ns) in
+    {18}let dp: bitstring = dti(xp,id) in
+    {17}let ka: authkey = auth_key(x,d,nd,ns) in
+    {19}let ts: bitstring = bar_tag(ka,d,dp,nd,ns) in
+    {22}out(public_channel, (ns,ts));
+    {20}let ta: bitstring = aka_tag(ka,d,dp,nd,ns) in
+    {23}out(public_channel, (d,ta))
+) | (
+    {7}let d0: bitstring = dti(x0,id0) in
+    {8}let nd0: bitstring = device_nonce(x0,d0) in
+    {9}let x1: state = next_state(x0,d0,nd0,ns0) in
+    {25}let second_state: state = choice[x1,x_other] in
+    {24}let second_id: bitstring = choice[id0,id1] in
+    {27}let d_1: bitstring = dti(second_state,second_id) in
+    {28}let nd_1: bitstring = device_nonce(second_state,d_1) in
+    {29}let td_1: bitstring = far_tag(second_state,d_1,nd_1) in
+    {35}out(public_channel, (d_1,nd_1,td_1));
+    {26}let ns_1: bitstring = ns1 in
+    {30}let xp_1: state = next_state(second_state,d_1,nd_1,ns_1) in
+    {32}let dp_1: bitstring = dti(xp_1,second_id) in
+    {31}let ka_1: authkey = auth_key(second_state,d_1,nd_1,ns_1) in
+    {33}let ts_1: bitstring = bar_tag(ka_1,d_1,dp_1,nd_1,ns_1) in
+    {36}out(public_channel, (ns_1,ts_1));
+    {34}let ta_1: bitstring = aka_tag(ka_1,d_1,dp_1,nd_1,ns_1) in
+    {37}out(public_channel, (d_1,ta_1))
+)
+
+Translating the process into Horn clauses...
+Termination warning: v ≠ v_1 && attacker2(v_2,v) && attacker2(v_2,v_1) -> bad
+Selecting 0
+Termination warning: v ≠ v_1 && attacker2(v,v_2) && attacker2(v_1,v_2) -> bad
+Selecting 0
+Completing...
+Termination warning: v ≠ v_1 && attacker2(v_2,v) && attacker2(v_2,v_1) -> bad
+Selecting 0
+Termination warning: v ≠ v_1 && attacker2(v,v_2) && attacker2(v_1,v_2) -> bad
+Selecting 0
+RESULT Observational equivalence is true.
+
+--------------------------------------------------------------
+Verification summary:
+
+Observational equivalence is true.
+
+--------------------------------------------------------------
+

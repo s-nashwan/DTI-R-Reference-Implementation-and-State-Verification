@@ -2,9 +2,11 @@
   "confirmed_plus_minimum_pending_bytes": 128,
   "confirmed_plus_minimum_pending_plus_cached_bar_bytes": 160,
   "confirmed_record_bytes": 48,
+  "device_durable_nonce_bytes": 0,
   "device_state_bytes": 32,
-  "device_state_plus_nd_bytes": 48,
+  "device_volatile_far_payload_bytes": 48,
   "minimum_pending_rederivable_bytes": 80,
   "reference_confirmed_plus_pending_payload_bytes": 224,
-  "reference_pending_payload_bytes": 176
+  "reference_pending_payload_bytes": 176,
+  "two_device_slot_state_payload_bytes": 64
 }

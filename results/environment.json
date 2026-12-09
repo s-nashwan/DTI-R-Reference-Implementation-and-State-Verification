@@ -1,12 +1,13 @@
 {
-  "cpu": "AMD EPYC 9V74 80-Core Processor",
-  "cpu_affinity": "0,1,2,3,4",
-  "kernel": "6.18.35",
+  "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "cpu_affinity": "0",
+  "kernel": "6.18.64",
   "machine": "x86_64",
-  "openssl": "OpenSSL 3.5.5 27 Jan 2026",
-  "os": "Linux-6.18.35-x86_64-with-glibc2.41",
-  "python": "3.13.5",
+  "openssl": "OpenSSL 3.5.9 29 Sep 2026",
+  "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "pinned_logical_cpu": "0",
+  "python": "3.12.16",
   "python_implementation": "CPython",
   "sha256_provider": "sha256",
-  "timestamp_utc": "2026-08-29T21:55:42Z"
+  "timestamp_utc": "2026-12-09T09:42:02Z"
 }

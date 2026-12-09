@@ -68,7 +68,7 @@ def _validation_results(results_dir: Path) -> None:
     x0 = bytes(range(32))
     scenarios: dict[str, object] = {}
 
-    device = Device(real_id, x0, nonce_source=_CounterNonce(1))
+    device = Device(real_id, x0)
     server = Server(real_id, x0, nonce_source=_CounterNonce(1000))
     sequential_ok = True
     for _ in range(1000):
@@ -87,7 +87,7 @@ def _validation_results(results_dir: Path) -> None:
         "pass": sequential_ok,
     }
 
-    device = Device(real_id, x0, nonce_source=_CounterNonce(1))
+    device = Device(real_id, x0)
     server = Server(real_id, x0, nonce_source=_CounterNonce(1000))
     far = device.prepare_far()
     first = server.process_far(far)
@@ -106,7 +106,7 @@ def _validation_results(results_dir: Path) -> None:
         "pass": server.process_aka(accepted.aka).accepted
     }
 
-    device = Device(real_id, x0, nonce_source=_CounterNonce(1))
+    device = Device(real_id, x0)
     server = Server(real_id, x0, nonce_source=_CounterNonce(1000))
     far0 = device.prepare_far()
     r0 = server.process_far(far0)
@@ -119,7 +119,7 @@ def _validation_results(results_dir: Path) -> None:
     }
     scenarios["late_aka_rejected_after_implicit_commit"] = {"pass": not late.accepted}
 
-    device = Device(real_id, x0, nonce_source=_CounterNonce(1))
+    device = Device(real_id, x0)
     server = Server(real_id, x0, nonce_source=_CounterNonce(1000))
     old_far = device.prepare_far()
     r = server.process_far(old_far)
@@ -130,10 +130,32 @@ def _validation_results(results_dir: Path) -> None:
         "pass": replay.decision is Decision.REJECT_UNKNOWN
     }
 
+    device = Device(real_id, x0)
+    server = Server(real_id, x0, nonce_source=_CounterNonce(1000))
+    original_far = device.prepare_far()
+    original_reply = server.process_far(original_far)
+    pending_before = server.pending
+    device_restored = Device.restore(device.snapshot())
+    no_cache = device_restored.in_flight is None
+    reconstructed_far = device_restored.prepare_far()
+    retry = server.process_far(reconstructed_far)
+    same_pending = server.pending is pending_before
+    same_response = retry.bar.to_bytes() == original_reply.bar.to_bytes()
+    ack = device_restored.accept_bar(retry.bar).aka
+    committed = server.process_aka(ack).accepted
+    scenarios["lost_far_cache_pending_recovery"] = {
+        "pass": all((no_cache,
+                     reconstructed_far.to_bytes() == original_far.to_bytes(),
+                     retry.decision is Decision.EXACT_RETRY,
+                     same_pending, same_response, committed,
+                     device_restored.state == server.confirmed.state,
+                     server.pending is None)),
+    }
+
     # Four persistence boundaries from the manuscript.
-    device = Device(real_id, x0, nonce_source=_CounterNonce(1))
+    device = Device(real_id, x0)
     far = device.prepare_far()
-    restored_device = Device.restore(device.snapshot(), nonce_source=_CounterNonce(500))
+    restored_device = Device.restore(device.snapshot())
     restart_1 = restored_device.prepare_far().to_bytes() == far.to_bytes()
 
     server = Server(real_id, x0, nonce_source=_CounterNonce(1000))
@@ -142,16 +164,16 @@ def _validation_results(results_dir: Path) -> None:
     retry = restored_server.process_far(far)
     restart_2 = retry.decision is Decision.EXACT_RETRY and retry.bar.to_bytes() == first.bar.to_bytes()
 
-    device2 = Device(real_id, x0, nonce_source=_CounterNonce(1))
+    device2 = Device(real_id, x0)
     server2 = Server(real_id, x0, nonce_source=_CounterNonce(1000))
     f = device2.prepare_far()
     br = server2.process_far(f)
     device2.accept_bar(br.bar)
-    restored2 = Device.restore(device2.snapshot(), nonce_source=_CounterNonce(500))
+    restored2 = Device.restore(device2.snapshot())
     implicit2 = server2.process_far(restored2.prepare_far())
     restart_3 = implicit2.decision is Decision.IMPLICIT_COMMIT
 
-    device3 = Device(real_id, x0, nonce_source=_CounterNonce(1))
+    device3 = Device(real_id, x0)
     server3 = Server(real_id, x0, nonce_source=_CounterNonce(1000))
     f3 = device3.prepare_far()
     b3 = server3.process_far(f3)
@@ -256,7 +278,7 @@ def _write_results_markdown(results_dir: Path) -> None:
         f"- Device state: {storage['device_state_bytes']} bytes",
         f"- Confirmed + minimum pending + cached BAR: {storage['confirmed_plus_minimum_pending_plus_cached_bar_bytes']} bytes",
         f"- This reference implementation's confirmed + pending byte-string payload: {storage['reference_confirmed_plus_pending_payload_bytes']} bytes (Python object overhead excluded)",
-        f"- Device operation accounting: {ops['device_hmac_sha256']} HMAC-SHA-256 + {ops['device_sha256']} SHA-256 + one 128-bit fresh nonce",
+        f"- Device operation accounting: {ops['device_hmac_sha256']} HMAC-SHA-256 + {ops['device_sha256']} SHA-256 + no random device nonce draw",
         f"- Server operation accounting: {ops['server_hmac_sha256']} HMAC-SHA-256 + {ops['server_sha256']} SHA-256 + one 128-bit fresh nonce",
     ]
     if benchmark_path.exists():

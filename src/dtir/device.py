@@ -2,14 +2,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import hmac
-import secrets
-from typing import Callable
 
-from .crypto import aka_tag, bar_tag, derive_schedule, far_tag, generate_dti
+from .constants import STATE_RECORD_VERSION
+from .crypto import aka_tag, derive_device_nonce, bar_tag, derive_schedule, far_tag, generate_dti
 from .messages import AKA, BAR, FAR
 from .records import AcceptedBARContext, InFlightFAR
-
-NonceSource = Callable[[], bytes]
 
 
 @dataclass(frozen=True)
@@ -19,21 +16,18 @@ class DeviceBARResult:
 
 
 class Device:
-    def __init__(self, real_id: bytes, state: bytes, *, nonce_source: NonceSource | None = None):
+    def __init__(self, real_id: bytes, state: bytes):
         self.real_id = bytes(real_id)
         self.state = bytes(state)
         self.current_dti = generate_dti(self.real_id, self.state)
-        self._nonce_source = nonce_source or (lambda: secrets.token_bytes(16))
         self.in_flight: InFlightFAR | None = None
         self.last_accepted: AcceptedBARContext | None = None
 
     def prepare_far(self) -> FAR:
         if self.in_flight is not None:
             return self.in_flight.far
-        nd = bytes(self._nonce_source())
-        if len(nd) != 16:
-            raise ValueError("device nonce source must return 16 bytes")
         dti = self.current_dti
+        nd = derive_device_nonce(self.state, dti)
         far = FAR(dti=dti, nd=nd, tag=far_tag(self.state, dti, nd))
         self.in_flight = InFlightFAR(far)
         return far
@@ -68,17 +62,13 @@ class Device:
 
     def snapshot(self) -> dict:
         return {
+            "record_version": STATE_RECORD_VERSION,
             "real_id": self.real_id,
             "state": self.state,
-            "current_dti": self.current_dti,
-            "in_flight_far": self.in_flight.far.to_bytes() if self.in_flight else None,
         }
 
     @classmethod
-    def restore(cls, snapshot: dict, *, nonce_source: NonceSource | None = None) -> "Device":
-        obj = cls(snapshot["real_id"], snapshot["state"], nonce_source=nonce_source)
-        obj.current_dti = snapshot["current_dti"]
-        raw = snapshot.get("in_flight_far")
-        if raw is not None:
-            obj.in_flight = InFlightFAR(FAR.from_bytes(raw))
-        return obj
+    def restore(cls, snapshot: dict) -> "Device":
+        if snapshot.get("record_version") != STATE_RECORD_VERSION:
+            raise ValueError("the device record is not from the revised profile")
+        return cls(snapshot["real_id"], snapshot["state"])

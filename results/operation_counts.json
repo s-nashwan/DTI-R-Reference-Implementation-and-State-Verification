@@ -1,6 +1,6 @@
 {
-  "device_fresh_nonce_128": 1,
-  "device_hmac_sha256": 9,
+  "device_fresh_nonce_128": 0,
+  "device_hmac_sha256": 10,
   "device_sha256": 1,
   "server_fresh_nonce_128": 1,
   "server_hmac_sha256": 8,

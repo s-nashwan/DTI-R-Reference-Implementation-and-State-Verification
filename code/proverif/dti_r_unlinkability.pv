@@ -1,0 +1,64 @@
+(*
+  DTI-R inter-transaction unlinkability biprocess for ProVerif 2.05
+
+  Left process
+  ------------
+  The two completed transcripts belong to the same uncompromised device. The
+  second transcript uses the state obtained after the first transaction.
+
+  Right process
+  -------------
+  The second transcript belongs to another uncompromised device and uses an
+  independent state.
+
+  The choice terms define a biprocess. ProVerif evaluates diff-equivalence of
+  the two public transcript distributions. Exact retransmissions of the same
+  unresolved FAR are intentionally excluded because they represent one
+  transaction and repeat the same DTI and device nonce.
+*)
+
+set traceDisplay = long.
+
+free public_channel: channel.
+
+type state.
+type authkey.
+
+fun dti(state, bitstring): bitstring.
+fun device_nonce(state, bitstring): bitstring.
+fun far_tag(state, bitstring, bitstring): bitstring.
+fun next_state(state, bitstring, bitstring, bitstring): state.
+fun auth_key(state, bitstring, bitstring, bitstring): authkey.
+fun bar_tag(authkey, bitstring, bitstring, bitstring, bitstring): bitstring.
+fun aka_tag(authkey, bitstring, bitstring, bitstring, bitstring): bitstring.
+
+let HonestTranscript(id: bitstring, x: state, ns: bitstring) =
+  let d = dti(x,id) in
+  let nd = device_nonce(x,d) in
+  let td = far_tag(x,d,nd) in
+  let xp = next_state(x,d,nd,ns) in
+  let ka = auth_key(x,d,nd,ns) in
+  let dp = dti(xp,id) in
+  let ts = bar_tag(ka,d,dp,nd,ns) in
+  let ta = aka_tag(ka,d,dp,nd,ns) in
+  out(public_channel,(d,nd,td));
+  out(public_channel,(ns,ts));
+  out(public_channel,(d,ta)).
+
+process
+  new id0: bitstring;
+  new id1: bitstring;
+  new x0: state;
+  new x_other: state;
+  new ns0: bitstring;
+  new ns1: bitstring;
+  let d0 = dti(x0,id0) in
+  let nd0 = device_nonce(x0,d0) in
+  let x1 = next_state(x0,d0,nd0,ns0) in
+  (
+    HonestTranscript(id0,x0,ns0)
+    |
+    let second_id = choice[id0,id1] in
+    let second_state = choice[x1,x_other] in
+    HonestTranscript(second_id,second_state,ns1)
+  )

@@ -1,58 +1,65 @@
 {
   "environment": {
-    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
     "cpu_affinity": "0",
-    "kernel": "6.18.35",
+    "kernel": "6.18.64",
     "machine": "x86_64",
-    "openssl": "OpenSSL 3.5.5 27 Jan 2026",
-    "os": "Linux-6.18.35-x86_64-with-glibc2.41",
+    "openssl": "OpenSSL 3.5.9 29 Sep 2026",
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
     "pinned_logical_cpu": "0",
-    "python": "3.13.5",
+    "python": "3.12.16",
     "python_implementation": "CPython",
     "sha256_provider": "sha256",
-    "timestamp_utc": "2026-08-29T21:55:44Z"
+    "timestamp_utc": "2026-12-09T09:42:02Z"
   },
   "results": {
     "aka_tag_generation": {
       "batches": 21,
-      "median_us": 4.2789055,
-      "q1_us": 3.8755574999999998,
-      "q3_us": 4.941865,
+      "median_us": 3.5369595,
+      "q1_us": 3.3696289999999998,
+      "q3_us": 3.6320585000000003,
       "repetitions_per_batch": 2000
     },
     "bar_tag_generation": {
       "batches": 21,
-      "median_us": 4.705499,
-      "q1_us": 4.198977,
-      "q3_us": 5.040246,
+      "median_us": 3.3163405,
+      "q1_us": 3.147868,
+      "q3_us": 3.4659955,
       "repetitions_per_batch": 2000
     },
     "complete_far_bar_aka_exchange": {
       "batches": 21,
-      "median_us": 74.06438800000001,
-      "q1_us": 57.745868,
-      "q3_us": 84.093874,
+      "median_us": 63.87093,
+      "q1_us": 62.247836,
+      "q3_us": 67.01131,
       "repetitions_per_batch": 500
+    },
+    "device_nonce_derivation": {
+      "batches": 21,
+      "median_us": 2.3329765,
+      "q1_us": 2.2343335,
+      "q3_us": 2.425494,
+      "repetitions_per_batch": 2000
     },
     "dti_generation": {
       "batches": 21,
-      "median_us": 3.6841280000000003,
-      "q1_us": 3.1045275,
-      "q3_us": 3.992781,
+      "median_us": 2.382307,
+      "q1_us": 2.20835,
+      "q3_us": 2.604993,
       "repetitions_per_batch": 2000
     },
     "far_tag_generation": {
       "batches": 21,
-      "median_us": 2.9570540000000003,
-      "q1_us": 2.7168575,
-      "q3_us": 3.4013985,
+      "median_us": 2.666836,
+      "q1_us": 2.5556615000000003,
+      "q3_us": 2.9410524999999996,
       "repetitions_per_batch": 2000
     },
     "hkdf_schedule_96_bytes": {
       "batches": 21,
-      "median_us": 15.145514499999999,
-      "q1_us": 14.575342500000001,
-      "q3_us": 15.9299635,
+      "median_us": 11.4520025,
+      "q1_us": 11.002100500000001,
+      "q3_us": 11.8748235,
       "repetitions_per_batch": 2000
     }
   }

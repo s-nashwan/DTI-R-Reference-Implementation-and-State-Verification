@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-cd "$ROOT"
-python -m pip install -e . pytest
-python scripts/regenerate_results.py "$@"
+cd "$(dirname "$0")"
+export PYTHONDONTWRITEBYTECODE=1
+python3 scripts/regenerate_results.py "$@"
+bash run_proverif.sh

@@ -13,7 +13,7 @@ X0 = bytes(range(32))
 
 def make_pair():
     return (
-        Device(ID, X0, nonce_source=CounterNonce(1)),
+        Device(ID, X0),
         Server(ID, X0, nonce_source=CounterNonce(1000)),
     )
 
@@ -123,7 +123,7 @@ def test_invalid_far_bar_and_aka_tags_do_not_commit_state():
 
 
 def test_active_dti_collision_causes_new_server_nonce_and_candidate():
-    device = Device(ID, X0, nonce_source=CounterNonce(1))
+    device = Device(ID, X0)
     far = device.prepare_far()
     ns1 = (1000).to_bytes(16, "big")
     ns2 = (1001).to_bytes(16, "big")

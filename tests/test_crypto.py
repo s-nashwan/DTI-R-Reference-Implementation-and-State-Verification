@@ -34,3 +34,9 @@ def test_protocol_tags_are_16_bytes_and_domain_separated():
     ta = aka_tag(schedule.k_auth, dti, dti_next, ND, NS)
     assert len(td) == len(ts) == len(ta) == 16
     assert ts != ta
+
+
+def test_device_nonce_derivation_known_answer():
+    from dtir.crypto import derive_device_nonce
+
+    assert derive_device_nonce(bytes(range(32)), bytes(range(16))).hex() == "1e69afed6dd7c093d76cbf50a300c677"

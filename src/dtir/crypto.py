@@ -10,6 +10,7 @@ from .constants import (
     LABEL_AKA,
     LABEL_BAR,
     LABEL_DTI,
+    LABEL_DEVICE_NONCE,
     LABEL_FAR,
     LABEL_KEY_SCHEDULE,
     LABEL_SALT,
@@ -36,6 +37,13 @@ def _trunc128(value: bytes) -> bytes:
 def generate_dti(real_id: bytes, state: bytes) -> bytes:
     _require_len("state", state, STATE_BYTES)
     return _hmac_sha256(state, encode_fields(LABEL_DTI, real_id))[:DTI_BYTES]
+
+
+def derive_device_nonce(state: bytes, dti: bytes) -> bytes:
+    """Derive the nonce for the current committed state and DTI."""
+    _require_len("state", state, STATE_BYTES)
+    _require_len("dti", dti, DTI_BYTES)
+    return _hmac_sha256(state, encode_fields(LABEL_DEVICE_NONCE, dti))[:NONCE_BYTES]
 
 
 def far_tag(state: bytes, dti: bytes, nd: bytes) -> bytes:

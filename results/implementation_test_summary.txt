@@ -1,3 +1,35 @@
-..........................                                               [100%]
+Direct local execution of the existing test cases against this candidate.
+This was not a pytest run.
 
-exit_code=0
+Direct local checks of the A9-aligned code candidate (not a pytest execution)
+PASS test_costs::test_communication_costs_match_wire_format
+PASS test_costs::test_protocol_storage_costs_match_manuscript_minimums
+PASS test_costs::test_cryptographic_operation_counts_match_manuscript_accounting
+PASS test_crypto::test_dti_is_deterministic_16_bytes_and_changes_with_state
+PASS test_crypto::test_key_schedule_is_three_32_byte_fields
+PASS test_crypto::test_protocol_tags_are_16_bytes_and_domain_separated
+PASS test_crypto::test_device_nonce_derivation_known_answer
+PASS test_encoding::test_length_prefixed_encoding_is_boundary_unambiguous
+PASS test_encoding::test_encoding_uses_four_byte_big_endian_lengths
+PASS test_protocol::test_wire_message_sizes_are_48_32_32_bytes
+PASS test_protocol::test_one_complete_round_matches_state_and_session_key_and_clears_pending
+PASS test_protocol::test_1000_sequential_rounds_keep_device_and_server_aligned
+PASS test_recovery::test_exact_far_retry_returns_byte_identical_bar_and_no_new_transition
+PASS test_recovery::test_competing_far_with_different_nonce_is_reject_busy
+PASS test_recovery::test_bar_loss_recovers_by_exact_retry
+PASS test_recovery::test_aka_loss_recovers_via_pending_state_far_and_same_far_starts_next_transaction
+PASS test_recovery::test_retired_dti_replay_is_rejected_without_state_change
+PASS test_recovery::test_invalid_far_bar_and_aka_tags_do_not_commit_state
+PASS test_recovery::test_active_dti_collision_causes_new_server_nonce_and_candidate
+PASS test_restart::test_device_restart_before_bar_reconstructs_far
+PASS test_restart::test_server_restart_with_pending_returns_same_stored_bar
+PASS test_restart::test_device_restart_after_bar_preserves_advanced_state_and_allows_implicit_recovery
+PASS test_restart::test_server_restart_after_explicit_promotion_keeps_confirmed_and_no_pending
+PASS test_restart::test_device_restart_recovers_exact_pending_transaction_without_nonce_cache
+PASS test_restart::test_joint_restart_recovers_same_response_without_far_cache
+PASS test_restart::test_legacy_device_snapshot_is_not_silently_treated_as_revised
+PASS test_state_verification::test_transition_table_matches_manuscript
+PASS test_state_verification::test_fixed_point_contains_exactly_three_reachable_states
+PASS test_state_verification::test_length_seven_enumeration_has_16384_sequences_no_violations_and_expected_distribution
+PASS test_state_verification::test_invariant_holds_for_all_abstract_states
+30 checks passed.
