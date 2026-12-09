@@ -4,6 +4,11 @@ title: "DTI-R Reference Implementation and Verification"
 type: software
 version: "2.0.0"
 authors:
-  - name: "DTI-R contributors"
+  - given-names: Hasam
+    family-names: Altaleb
+  - given-names: Abdulaziz
+    family-names: Alsharari
+  - given-names: Sultan
+    family-names: Alfalah
 repository-code: "https://github.com/s-nashwan/DTI-R-Reference-Implementation-and-State-Verification"
 license: MIT

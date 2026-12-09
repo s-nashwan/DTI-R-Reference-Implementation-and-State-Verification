@@ -1,0 +1,25 @@
+{
+  "title": "DTI-R Reference Implementation and Verification",
+  "version": "2.0.0",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "mit",
+  "description": "Reference implementation and reproducibility artifacts for the DTI-R protocol. The release contains regression tests, a finite-state checker, ProVerif models and results, and recorded benchmark outputs.",
+  "creators": [
+    {
+      "name": "Altaleb, Hasam"
+    },
+    {
+      "name": "Alsharari, Abdulaziz"
+    },
+    {
+      "name": "Alfalah, Sultan"
+    }
+  ],
+  "contributors": [
+    {
+      "name": "Al-Qerem, Ahmad",
+      "type": "Researcher"
+    }
+  ]
+}
